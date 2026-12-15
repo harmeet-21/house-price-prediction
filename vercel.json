@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "asgi.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{notebooks,data/raw,images,reports}/**"
+    }
+  }
+}
