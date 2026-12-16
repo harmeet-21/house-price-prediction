@@ -73,7 +73,7 @@ with st.container(border=True):
     d.metric("Likely high", money(price * 1.22))
     st.caption("Half of the test predictions were within about 22% of the listed price.")
 
-similar_tab, emi_tab, about_tab = st.tabs(["Similar homes", "EMI calculator", "About the model"])
+similar_tab, emi_tab = st.tabs(["Similar homes", "EMI calculator"])
 
 with similar_tab:
     same_bhk = city_data[city_data["BHK"] == p["bhk"]]
@@ -99,11 +99,3 @@ with emi_tab:
     x.metric("Loan amount", money(loan))
     y.metric("Monthly EMI", f"₹{emi:,.0f}")
     z.metric("Total interest", money(emi * n - loan))
-
-with about_tab:
-    st.write(f"Trained on {len(data):,} cleaned listings.")
-    st.table(pd.DataFrame({
-        "Model": ["Ridge", "Random Forest", "Gradient Boosting"],
-        "Cross-validation R²": [0.650, 0.732, 0.740],
-    }))
-    st.write("Limitations: asking prices only, with no property age or amenities.")
