@@ -31,38 +31,23 @@ with st.sidebar:
     st.header("Property details")
     city = st.selectbox("City", options["City"])
     locality = st.selectbox("Locality", options["Locality"][city])
+    kind = st.radio("Property type", options["Property_Type"])
+    area = st.slider("Total area (sq ft)", 200, 10000, 1000, step=50)
+    bhk = st.slider("BHK", 1, 10, 2)
+    baths = st.slider("Bathrooms", 1, 6, 2)
+    balcony = st.toggle("Balcony", True)
 
-    with st.form("property_form"):
-        kind = st.radio("Property type", options["Property_Type"])
-        area = st.slider("Total area (sq ft)", 200, 10000, 1000, step=50)
-        bhk = st.slider("BHK", 1, 10, 2)
-        baths = st.slider("Bathrooms", 1, 6, 2)
-        balcony = st.toggle("Balcony", True)
-        submitted = st.form_submit_button("Predict price", type="primary", width="stretch")
-
-if submitted:
-    st.session_state["inputs"] = {
-        "city": city, "locality": locality, "kind": kind,
-        "area": area, "bhk": bhk, "baths": baths, "balcony": balcony,
-    }
-
-st.title("🏠 House Price Prediction System")
-
-if "inputs" not in st.session_state:
-    st.info("Choose the property details in the sidebar, then click **Predict price**.")
-    st.stop()
-
-p = st.session_state["inputs"]
 row = pd.DataFrame([{
-    "Total_Area": p["area"], "BHK": p["bhk"], "Baths": p["baths"], "Balcony": int(p["balcony"]),
-    "City": p["city"], "Property_Type": p["kind"], "Locality": p["locality"],
+    "Total_Area": area, "BHK": bhk, "Baths": baths, "Balcony": int(balcony),
+    "City": city, "Property_Type": kind, "Locality": locality,
 }])
 price = float(np.expm1(saved["model"].predict(row))[0])
-rate = price / p["area"]
-city_data = data[data["City"] == p["city"]]
+rate = price / area
+city_data = data[data["City"] == city]
 city_rate = (city_data["Price_INR"] / city_data["Total_Area"]).median()
 
-st.write(f"{p['bhk']} BHK {p['kind'].lower()} of {p['area']:,} sq ft in {p['locality']}, {p['city']}")
+st.title("🏠 House Price Prediction System")
+st.write(f"{bhk} BHK {kind.lower()} of {area:,} sq ft in {locality}, {city}")
 
 with st.container(border=True):
     a, b, c, d = st.columns(4)
@@ -76,15 +61,15 @@ with st.container(border=True):
 similar_tab, emi_tab = st.tabs(["Similar homes", "EMI calculator"])
 
 with similar_tab:
-    same_bhk = city_data[city_data["BHK"] == p["bhk"]]
-    similar = same_bhk[same_bhk["Locality"] == p["locality"]]
+    same_bhk = city_data[city_data["BHK"] == bhk]
+    similar = same_bhk[same_bhk["Locality"] == locality]
     if similar.empty:
-        st.caption(f"No {p['bhk']} BHK listing in {p['locality']}, so these are from other parts of {p['city']}.")
+        st.caption(f"No {bhk} BHK listing in {locality}, so these are from other parts of {city}.")
         similar = same_bhk
     if similar.empty:
         st.info("No listings with this BHK in this city.")
     else:
-        closest = similar.loc[(similar["Total_Area"] - p["area"]).abs().sort_values().index[:5]]
+        closest = similar.loc[(similar["Total_Area"] - area).abs().sort_values().index[:5]]
         st.dataframe(closest[["Name", "Locality", "Property_Type", "Total_Area", "Price"]],
                      hide_index=True)
 
