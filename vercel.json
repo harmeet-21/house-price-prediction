@@ -2,7 +2,7 @@
   "functions": {
     "asgi.py": {
       "maxDuration": 300,
-      "excludeFiles": "{notebooks,data/raw,images,reports}/**"
+      "excludeFiles": "{notebooks,data/raw,images,reports,.git,.venv,__pycache__}/**"
     }
   }
 }
